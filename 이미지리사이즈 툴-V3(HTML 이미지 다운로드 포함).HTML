@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KISDI 뉴스레터 이미지 리사이즈 툴</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Pretendard, "Noto Sans KR", Arial, sans-serif;
+      background: #fcfbf7;
+      color: #222;
+    }
+
+    .topbar {
+      background: #064f96;
+      color: #fff;
+      padding: 14px 22px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .wrap {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .panel {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      color: #064f96;
+    }
+
+    .desc {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #555;
+      margin-bottom: 12px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 230px;
+      box-sizing: border-box;
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      resize: vertical;
+      font-family: Consolas, monospace;
+    }
+
+    .btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      border-radius: 7px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: #064f96;
+      color: #fff;
+    }
+
+    .orange {
+      background: #ff8a1d;
+      color: #fff;
+    }
+
+    .gray {
+      background: #e8eef5;
+      color: #064f96;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      font-size: 14px;
+    }
+
+    th {
+      background: #064f96;
+      color: #fff;
+      padding: 10px;
+      text-align: left;
+    }
+
+    td {
+      border-bottom: 1px solid #e2e2e2;
+      padding: 10px;
+      vertical-align: middle;
+    }
+
+    tr:nth-child(even) {
+      background: #f4f8fc;
+    }
+
+    .filename {
+      font-family: Consolas, monospace;
+      color: #00519c;
+      font-weight: 700;
+    }
+
+    .size {
+      white-space: nowrap;
+      color: #444;
+    }
+
+    .upload-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    input[type="file"] {
+      max-width: 210px;
+    }
+
+    .paste-zone {
+      width: 170px;
+      min-height: 38px;
+      border: 2px dashed #b9c9dc;
+      background: #f7fbff;
+      color: #456;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      padding: 6px;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    .paste-zone.active {
+      border-color: #ff8a1d;
+      background: #fff5eb;
+      color: #b85b00;
+      font-weight: 700;
+    }
+
+    .preview {
+      width: 90px;
+      min-height: 60px;
+      border: 1px solid #ddd;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .preview img {
+      max-width: 90px;
+      max-height: 90px;
+      display: block;
+    }
+
+    .status {
+      font-size: 13px;
+      color: #777;
+    }
+
+    .done {
+      color: #0b8a3b;
+      font-weight: 700;
+    }
+
+    .error {
+      color: #c30000;
+      font-weight: 700;
+    }
+
+    .bottom-actions {
+      position: sticky;
+      bottom: 0;
+      background: rgba(252,251,247,0.96);
+      padding: 16px 0 4px;
+      border-top: 1px solid #ddd;
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .html-tool-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .html-upload-box {
+      border: 2px dashed #b9c9dc;
+      background: #f7fbff;
+      border-radius: 10px;
+      padding: 18px;
+      box-sizing: border-box;
+    }
+
+    .html-upload-box input[type="file"] {
+      max-width: 100%;
+      margin-top: 8px;
+    }
+
+    .option-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 14px;
+      color: #444;
+    }
+
+    .option-row input[type="text"],
+    .option-row input[type="number"] {
+      border: 1px solid #ccc;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+
+    .newsletter-preview-wrap {
+      height: 330px;
+      overflow: auto;
+      border: 1px solid #d8d8d8;
+      border-radius: 10px;
+      background: #f3f3f3;
+      padding: 10px;
+      box-sizing: border-box;
+    }
+
+    #newsletterPreviewFrame {
+      display: block;
+      width: 100%;
+      height: 300px;
+      border: 0;
+      background: #fff;
+      transform-origin: top left;
+    }
+
+    .capture-hidden-stage {
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      background: #fff;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .capture-status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #666;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1000px) {
+      .html-tool-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="topbar">🖼️ KISDI 뉴스레터 이미지 리사이즈 툴</div>
+
+  <div class="wrap">
+
+    <div class="panel">
+      <h2>0. 최종 뉴스레터 HTML을 긴 이미지로 저장</h2>
+      <div class="desc">
+        완성된 뉴스레터 HTML 파일을 업로드한 뒤 <b>[긴 JPG로 저장]</b> 또는 <b>[긴 PNG로 저장]</b>을 누르세요.<br>
+        HTML 원본의 실제 가로 사이즈를 기준으로 100% 크기 그대로 전체 높이를 캡처하여 하나의 긴 이미지로 저장합니다.
+      </div>
+
+      <div class="html-upload-box">
+        <b>뉴스레터 HTML 파일 업로드</b><br>
+        <input type="file" id="newsletterHtmlFile" accept=".html,.htm,text/html" onchange="loadNewsletterHtmlFile(event)">
+
+        <div class="option-row">
+          <label>저장 파일명</label>
+          <input type="text" id="newsletterImageName" value="newsletter_full" style="width:260px;">
+          <span>확장자는 저장 형식에 맞춰 자동 적용됩니다.</span>
+        </div>
+
+        <div class="btns">
+          <button class="primary" onclick="captureNewsletterImage('jpg')">긴 JPG로 저장</button>
+          <button class="orange" onclick="captureNewsletterImage('png')">긴 PNG로 저장</button>
+          <button class="gray" onclick="clearNewsletterHtml()">HTML 초기화</button>
+        </div>
+
+        <div class="capture-status" id="newsletterCaptureStatus">
+          HTML 파일을 업로드하세요.
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>1. 이미지 목록 붙여넣기</h2>
+      <div class="desc">
+        뉴스레터 제작툴의 이미지 목록을 그대로 붙여넣은 뒤 <b>[작업 목록 생성]</b>을 누르세요.<br>
+        원본 파일이 있으면 파일 업로드를 사용하고, 빠르게 캡처할 때는 <b>Win + Shift + S → 해당 칸 클릭 → Ctrl + V</b>로 붙여넣으면 됩니다.
+      </div>
+
+      <textarea id="specInput">1	정책포커스 표지	nl_202605_focus.jpg	130 × 182
+2	Perspectives 표지	nl_202605_perspectives.jpg	86 × 120
+3	STAT Report 표지	nl_202605_stat.jpg	86 × 120
+4	기본연구 표지	nl_202605_research.jpg	86 × 120
+5	카드뉴스 1	nl_202605_card_01.jpg	244 × 244
+6	카드뉴스 2	nl_202605_card_02.jpg	244 × 244
+7	카드뉴스 3	nl_202605_card_03.jpg	244 × 244
+8	행사·공지 소형 1	nl_202605_event_s1.jpg	360 × 225
+9	행사·공지 소형 2	nl_202605_event_s2.jpg	360 × 225
+10	행사·공지 대형 배너	nl_202605_event_large.jpg	752 × 250
+11	키플크루 (유튜브)	nl_202605_kipl_yt.jpg	235 × 294
+12	키플크루 (인스타)	nl_202605_kipl_ig.jpg	235 × 294
+13	키플크루 (블로그)	nl_202605_kipl_blog.jpg	235 × 294</textarea>
+
+      <div class="btns">
+        <button class="primary" onclick="buildList()">작업 목록 생성</button>
+        <button class="gray" onclick="clearAll()">초기화</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>2. 이미지 업로드·붙여넣기 및 다운로드</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:50px;">#</th>
+            <th>섹션</th>
+            <th>파일명</th>
+            <th style="width:110px;">사이즈</th>
+            <th style="width:420px;">원본 이미지 입력</th>
+            <th style="width:120px;">미리보기</th>
+            <th style="width:120px;">상태</th>
+            <th style="width:120px;">다운로드</th>
+          </tr>
+        </thead>
+        <tbody id="workList">
+          <tr>
+            <td colspan="8" style="text-align:center; color:#777; padding:28px;">
+              이미지 목록을 생성하세요.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="bottom-actions">
+        <button class="orange" onclick="downloadAll()">전체 일괄 다운로드</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script>
+    let newsletterHtmlText = "";
+    let newsletterBlobUrl = null;
+
+    function loadNewsletterHtmlFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      const status = document.getElementById("newsletterCaptureStatus");
+      status.innerHTML = "HTML 파일을 불러오는 중입니다...";
+
+      reader.onload = function(e) {
+        newsletterHtmlText = e.target.result;
+
+        if (newsletterBlobUrl) URL.revokeObjectURL(newsletterBlobUrl);
+        newsletterBlobUrl = URL.createObjectURL(new Blob([newsletterHtmlText], { type: "text/html" }));
+
+        const baseName = file.name.replace(/\.(html|htm)$/i, "");
+        document.getElementById("newsletterImageName").value = baseName + "_full";
+
+        status.innerHTML = `<span class="done">HTML 업로드 완료</span><br>${file.name}`;
+      };
+
+      reader.onerror = function() {
+        status.innerHTML = `<span class="error">HTML 파일을 읽지 못했습니다.</span>`;
+      };
+
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function getNewsletterDocumentSize(doc) {
+      const body = doc.body;
+      const html = doc.documentElement;
+
+      const width = Math.ceil(Math.max(
+        body ? body.scrollWidth : 0,
+        body ? body.offsetWidth : 0,
+        html ? html.clientWidth : 0,
+        html ? html.scrollWidth : 0,
+        html ? html.offsetWidth : 0
+      ));
+
+      const height = Math.ceil(Math.max(
+        body ? body.scrollHeight : 0,
+        body ? body.offsetHeight : 0,
+        html ? html.clientHeight : 0,
+        html ? html.scrollHeight : 0,
+        html ? html.offsetHeight : 0
+      ));
+
+      return { width, height };
+    }
+
+    function waitForFrameReady(frame, htmlText) {
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("HTML 로딩 시간이 초과되었습니다.")), 10000);
+
+        frame.onload = () => {
+          setTimeout(() => {
+            clearTimeout(timer);
+            resolve();
+          }, 800);
+        };
+
+        frame.onerror = () => {
+          clearTimeout(timer);
+          reject(new Error("HTML 프레임을 불러오지 못했습니다."));
+        };
+
+        frame.srcdoc = htmlText;
+      });
+    }
+
+    function getFrameDocument(frame) {
+      const doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+      if (!doc || !doc.documentElement) {
+        throw new Error("HTML 문서를 읽지 못했습니다.");
+      }
+      if (!doc.body) {
+        const body = doc.createElement("body");
+        doc.documentElement.appendChild(body);
+      }
+      return doc;
+    }
+
+    async function waitForImages(doc) {
+      const images = Array.from(doc.images || []);
+      await Promise.all(images.map(img => {
+        if (img.complete) return Promise.resolve();
+        return new Promise(resolve => {
+          img.onload = resolve;
+          img.onerror = resolve;
+        });
+      }));
+    }
+
+    function normalizeImageFilename(name, format) {
+      const clean = (name || "newsletter_full").trim().replace(/\.(jpg|jpeg|png)$/i, "");
+      return clean + (format === "png" ? ".png" : ".jpg");
+    }
+
+    async function captureNewsletterImage(format) {
+      const status = document.getElementById("newsletterCaptureStatus");
+      const isPng = format === "png";
+      const label = isPng ? "PNG" : "JPG";
+
+      if (!newsletterHtmlText) {
+        alert("먼저 뉴스레터 HTML 파일을 업로드해 주세요.");
+        return;
+      }
+
+      if (typeof html2canvas === "undefined") {
+        alert("html2canvas 라이브러리를 불러오지 못했습니다. 인터넷 연결 상태를 확인해 주세요.");
+        return;
+      }
+
+      status.innerHTML = `뉴스레터 전체 이미지를 ${label} 최고화질로 생성하는 중입니다...`;
+
+      const frame = document.createElement("iframe");
+      frame.className = "capture-hidden-stage";
+      frame.setAttribute("title", "뉴스레터 캡처용 프레임");
+      frame.style.width = "1px";
+      frame.style.height = "1px";
+      document.body.appendChild(frame);
+
+      try {
+        await waitForFrameReady(frame, newsletterHtmlText);
+
+        const doc = getFrameDocument(frame);
+        await waitForImages(doc);
+        if (doc.fonts && doc.fonts.ready) {
+          try { await doc.fonts.ready; } catch (e) {}
+        }
+
+        let size = getNewsletterDocumentSize(doc);
+        if (!size.width || size.width < 1) size.width = 800;
+        if (!size.height || size.height < 1) size.height = 1200;
+
+        frame.style.width = size.width + "px";
+        frame.style.height = size.height + "px";
+
+        await new Promise(resolve => setTimeout(resolve, 500));
+        size = getNewsletterDocumentSize(doc);
+
+        const target = doc.body || doc.documentElement;
+        const canvas = await html2canvas(target, {
+          backgroundColor: isPng ? null : "#ffffff",
+          scale: 1,
+          width: size.width,
+          height: size.height,
+          windowWidth: size.width,
+          windowHeight: size.height,
+          scrollX: 0,
+          scrollY: 0,
+          useCORS: true,
+          allowTaint: true,
+          logging: false
+        });
+
+        const mimeType = isPng ? "image/png" : "image/jpeg";
+        const filename = normalizeImageFilename(document.getElementById("newsletterImageName").value, isPng ? "png" : "jpg");
+
+        canvas.toBlob(function(blob) {
+          if (!blob) {
+            status.innerHTML = `<span class="error">이미지 변환 실패</span><br>${label} 파일 생성에 실패했습니다.`;
+            return;
+          }
+
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+
+          a.href = url;
+          a.download = filename;
+
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+          status.innerHTML = `<span class="done">긴 ${label} 저장 완료</span><br>저장 크기: ${canvas.width} × ${canvas.height}px`;
+        }, mimeType, isPng ? undefined : 1.0);
+      } catch (err) {
+        console.error(err);
+        status.innerHTML = `<span class="error">이미지 변환 실패</span><br>${err.message || err}`;
+        alert("이미지 변환에 실패했습니다. HTML 안의 외부 이미지/폰트 경로가 차단되었거나 브라우저 보안 제한이 있을 수 있습니다.");
+      } finally {
+        if (frame && frame.parentNode) frame.parentNode.removeChild(frame);
+      }
+    }
+
+    function clearNewsletterHtml() {
+      newsletterHtmlText = "";
+      if (newsletterBlobUrl) URL.revokeObjectURL(newsletterBlobUrl);
+      newsletterBlobUrl = null;
+      document.getElementById("newsletterHtmlFile").value = "";
+      document.getElementById("newsletterImageName").value = "newsletter_full";
+      document.getElementById("newsletterCaptureStatus").innerHTML = "HTML 파일을 업로드하세요.";
+    }
+
+    let imageItems = [];
+    let activePasteIndex = null;
+
+    function parseSpecs(text) {
+      const lines = text.split(/\n/).map(line => line.trim()).filter(Boolean);
+
+      return lines.map(line => {
+        const parts = line.split(/\t+/);
+
+        if (parts.length < 4) {
+          throw new Error("목록 형식이 올바르지 않습니다: " + line);
+        }
+
+        const no = parts[0].trim();
+        const section = parts[1].trim();
+        const filename = parts[2].trim();
+        const sizeText = parts[3].trim();
+
+        const sizeMatch = sizeText.match(/(\d+)\s*[×xX]\s*(\d+)/);
+
+        if (!sizeMatch) {
+          throw new Error("사이즈 형식이 올바르지 않습니다: " + sizeText);
+        }
+
+        return {
+          no,
+          section,
+          filename,
+          width: Number(sizeMatch[1]),
+          height: Number(sizeMatch[2]),
+          blob: null,
+          blobUrl: null
+        };
+      });
+    }
+
+    function buildList() {
+      try {
+        clearBlobUrls();
+        imageItems = parseSpecs(document.getElementById("specInput").value);
+        activePasteIndex = null;
+        renderList();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function renderList() {
+      const tbody = document.getElementById("workList");
+      tbody.innerHTML = "";
+
+      imageItems.forEach((item, index) => {
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+          <td>${item.no}</td>
+          <td>${item.section}</td>
+          <td class="filename">${item.filename}</td>
+          <td class="size">${item.width} × ${item.height}</td>
+          <td>
+            <div class="upload-box">
+              <input type="file" accept="image/*" onchange="handleFileUpload(event, ${index})">
+              <div class="paste-zone" id="paste-zone-${index}" tabindex="0"
+                   onclick="setActivePasteZone(${index})"
+                   onfocus="setActivePasteZone(${index})">
+                클릭 후<br>Ctrl + V
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="preview" id="preview-${index}">
+              <span style="font-size:12px;color:#999;">대기</span>
+            </div>
+          </td>
+          <td class="status" id="status-${index}">업로드 전</td>
+          <td>
+            <button class="gray" onclick="downloadOne(${index})">다운로드</button>
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function setActivePasteZone(index) {
+      activePasteIndex = index;
+
+      document.querySelectorAll(".paste-zone").forEach(zone => {
+        zone.classList.remove("active");
+        zone.innerHTML = "클릭 후<br>Ctrl + V";
+      });
+
+      const zone = document.getElementById(`paste-zone-${index}`);
+      if (zone) {
+        zone.classList.add("active");
+        zone.innerHTML = "선택됨<br>Ctrl + V";
+        zone.focus();
+      }
+    }
+
+    function handleFileUpload(event, index) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      processImageFile(file, index, "파일 업로드");
+    }
+
+    document.addEventListener("paste", function(event) {
+      if (activePasteIndex === null) return;
+
+      const items = event.clipboardData && event.clipboardData.items;
+      if (!items) return;
+
+      let imageFile = null;
+
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf("image") !== -1) {
+          imageFile = items[i].getAsFile();
+          break;
+        }
+      }
+
+      if (!imageFile) {
+        alert("클립보드에 이미지가 없습니다. Win + Shift + S로 캡처한 뒤 다시 붙여넣어 주세요.");
+        return;
+      }
+
+      processImageFile(imageFile, activePasteIndex, "캡처 붙여넣기");
+    });
+
+    function processImageFile(file, index, inputType) {
+      const item = imageItems[index];
+      const reader = new FileReader();
+
+      document.getElementById(`status-${index}`).innerHTML = "처리 중...";
+
+      reader.onload = function(e) {
+        const img = new Image();
+
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+
+          canvas.width = item.width;
+          canvas.height = item.height;
+
+          const sourceRatio = img.width / img.height;
+          const targetRatio = item.width / item.height;
+
+          let sx, sy, sw, sh;
+
+          // 기본 방식: 꽉 채우기, 비율 유지, 넘치는 부분 중앙 크롭
+          if (sourceRatio > targetRatio) {
+            sh = img.height;
+            sw = img.height * targetRatio;
+            sx = (img.width - sw) / 2;
+            sy = 0;
+          } else {
+            sw = img.width;
+            sh = img.width / targetRatio;
+            sx = 0;
+            sy = (img.height - sh) / 2;
+          }
+
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, item.width, item.height);
+
+          canvas.toBlob(function(blob) {
+            if (item.blobUrl) URL.revokeObjectURL(item.blobUrl);
+
+            item.blob = blob;
+            item.blobUrl = URL.createObjectURL(blob);
+
+            const preview = document.getElementById(`preview-${index}`);
+            preview.innerHTML = `<img src="${item.blobUrl}" alt="${item.section}">`;
+
+            document.getElementById(`status-${index}`).innerHTML =
+              `<span class="done">완료</span><br><span style="font-size:12px;">${inputType}</span>`;
+
+            const zone = document.getElementById(`paste-zone-${index}`);
+            if (zone) {
+              zone.innerHTML = "완료<br>다시 붙여넣기 가능";
+            }
+          }, "image/jpeg", 0.92);
+        };
+
+        img.onerror = function() {
+          document.getElementById(`status-${index}`).innerHTML =
+            `<span class="error">이미지 오류</span>`;
+        };
+
+        img.src = e.target.result;
+      };
+
+      reader.readAsDataURL(file);
+    }
+
+    function downloadOne(index) {
+      const item = imageItems[index];
+
+      if (!item.blobUrl) {
+        alert("먼저 이미지를 업로드하거나 붙여넣어 주세요.");
+        return;
+      }
+
+      const a = document.createElement("a");
+      a.href = item.blobUrl;
+      a.download = item.filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function downloadAll() {
+      const readyItems = imageItems.filter(item => item.blobUrl);
+
+      if (readyItems.length === 0) {
+        alert("다운로드할 이미지가 없습니다. 먼저 이미지를 업로드하거나 붙여넣어 주세요.");
+        return;
+      }
+
+      readyItems.forEach((item, i) => {
+        setTimeout(() => {
+          const a = document.createElement("a");
+          a.href = item.blobUrl;
+          a.download = item.filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }, i * 300);
+      });
+    }
+
+    function clearBlobUrls() {
+      imageItems.forEach(item => {
+        if (item.blobUrl) URL.revokeObjectURL(item.blobUrl);
+      });
+    }
+
+    function clearAll() {
+      if (!confirm("작업 목록과 업로드 이미지를 초기화할까요?")) return;
+
+      clearBlobUrls();
+      imageItems = [];
+      activePasteIndex = null;
+
+      document.getElementById("workList").innerHTML = `
+        <tr>
+          <td colspan="8" style="text-align:center; color:#777; padding:28px;">
+            이미지 목록을 생성하세요.
+          </td>
+        </tr>
+      `;
+    }
+
+    buildList();
+  </script>
+</body>
+</html>
